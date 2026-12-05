@@ -1,0 +1,11 @@
+flask
+flask-sqlalchemy
+werkzeug
+pandas
+numpy
+pillow
+scikit-learn
+transformers
+torch
+textblob
+instaloader

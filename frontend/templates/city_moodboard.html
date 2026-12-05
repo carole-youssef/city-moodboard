@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ city }} Moodboard</title>
+  <!-- Google Fonts: Inter for slick, modern look -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body, h1, .caption, .city, .sentiment-form label, .swatches, .swatch, .sentiment-emoji, .container, .collage-item, .collage-item img, .collage-item:hover, .collage, .floating-theme, .floating-color, #img-modal-content, #img-modal-caption, #img-modal-meta, #img-modal-swatches, #img-modal-close, #img-modal-img {
+      font-family: 'Inter', 'Poppins', 'Segoe UI', Arial, sans-serif !important;
+    }
+    body {
+      color: #111;
+    }
+    h1, .caption, .city, .sentiment-form label, .swatches, .sentiment-emoji, #img-modal-caption, #img-modal-meta {
+      color: #111 !important;
+    }
+    .collage-item {
+      color: #111;
+    }
+    .collage-item:hover {
+      color: #111;
+    }
+    .floating-theme {
+      color: #1e69de !important;
+    }
+    .floating-color {
+      position: fixed;
+      z-index: 2;
+      border-radius: 50%;
+      filter: blur(80px) opacity(0.45);
+      pointer-events: none;
+      animation: floatColor 18s ease-in-out infinite alternate;
+      transition: opacity 0.5s;
+      mix-blend-mode: lighten;
+      border: 2px dashed #fff6; /* debug border, remove later */
+    }
+    @keyframes floatColor {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-80px) scale(1.18); }
+    }
+    .floating-theme {
+      position: fixed;
+      z-index: 3;
+      opacity: 0.13;
+      font-size: 2.2em;
+      font-weight: 700;
+      color: #1e69de;
+      pointer-events: none;
+      animation: floatTheme 16s linear infinite alternate;
+      filter: blur(0.5px) drop-shadow(0 2px 8px #1e69de33);
+      user-select: none;
+      transition: opacity 0.5s;
+    }
+    @keyframes floatTheme {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-60px) scale(1.08); }
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.7em;
+      color: #1e69de;
+      margin-bottom: 0.2em;
+      letter-spacing: 2px;
+    }
+    .sentiment-form {
+      text-align: center;
+      margin-bottom: 2.5em;
+    }
+    .feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 2.5em;
+    }
+    .feature-bar input, .feature-bar select, .feature-bar button {
+      padding: 10px 15px;
+      font-size: 1em;
+      border: 1px solid #b3d8ff;
+      border-radius: 8px;
+      background: white;
+      color: #111;
+      transition: border-color 0.3s;
+    }
+    .feature-bar input:focus, .feature-bar select:focus, .feature-bar button:focus {
+      outline: none;
+      border-color: #1e69de;
+    }
+    .feature-bar button {
+      cursor: pointer;
+      background: #1e69de;
+      color: white;
+      border: none;
+    }
+    .feature-bar button:hover {
+      background: #155a9a;
+    }
+    .collage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 28px;
+      justify-items: center;
+    }
+    .collage-item {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px #1e69de22;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 204px;
+      transition: box-shadow 0.2s, transform 0.2s;
+      color: #111;
+    }
+    .collage-item:hover {
+      box-shadow: 0 8px 32px #1e69de44;
+      transform: scale(1.04);
+      color: #111;
+    }
+    .collage-item img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 0;
+      box-shadow: 0 2px 8px #1e69de33;
+      background: #f5f5f5;
+      display: block;
+    }
+    .caption {
+      font-size: 1.05em;
+      color: #111 !important;
+      margin-bottom: 0.5em;
+      text-align: center;
+    }
+    .city {
+      font-size: 0.95em;
+      color: #111 !important;
+      margin-bottom: 0.2em;
+    }
+    .sentiment-form label {
+      color: #111 !important;
+    }
+    .swatches {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px #1e69de33, 0 0 0 2px #e3f0ff;
+      display: inline-block;
+      background: #e3f0ff;
+    }
+    .sentiment-emoji {
+      font-size: 1.5em;
+      margin-bottom: 8px;
+      display: block;
+    }
+    #img-modal-content {
+      color: #111 !important;
+    }
+    #img-modal-caption, #img-modal-meta {
+      color: #111 !important;
+    }
+    .floating-theme {
+      color: #1e69de !important;
+    }
+    #favoritesList {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+      max-width: 80vw;
+      margin-top: 12px;
+    }
+    #favoritesList .post, #favoritesList .collage-item {
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 0;
+      margin: 0;
+    }
+  </style>
+</head>
+<body style="background: {{ color }}; color: #111;">
+  <!-- Floating themes background -->
+  {% if floating_themes %}
+    {% for theme in floating_themes %}
+      <div class="floating-theme" style="top: {{ 8 + loop.index0 * 16 }}vh; left: {{ 10 + loop.index0 * 16 }}vw; animation-delay: -{{ loop.index0 * 2.5 }}s;">
+        {{ theme|capitalize }}
+      </div>
+    {% endfor %}
+  {% endif %}
+  <div class="container">
+    <a href="/" style="display:inline-block; margin-bottom: 18px; text-decoration:none;">
+      <span style="display:flex; align-items:center; gap:8px; font-size:1.1em; color:#1e69de; font-family:'Poppins', 'Segoe UI', Arial, sans-serif; font-weight:600;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e69de" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M3 12L12 3l9 9"/><path d="M9 21V9h6v12"/></svg>
+        Home
+      </span>
+    </a>
+    {% if session.user %}
+      <div style="text-align:right; margin-bottom:18px;">
+        <span style="color:#1e69de; font-weight:600;">Hello, {{ session.user }}!</span>
+        <a href="/logout" style="margin-left:16px; color:#1e69de; text-decoration:underline;">Logout</a>
+      </div>
+    {% else %}
+      <div style="text-align:right; margin-bottom:18px;">
+        <a href="/login" style="color:#1e69de; text-decoration:underline; margin-right:12px;">Sign In</a>
+        <a href="/signup" style="color:#1e69de; text-decoration:underline;">Sign Up</a>
+      </div>
+    {% endif %}
+    {% set display_city = city|capitalize %}
+    {% if display_city.lower().replace(' ', '') == 'newyork' %}
+      {% set display_city = 'New York' %}
+    {% endif %}
+    <h1>{{ display_city }} Moodboard</h1>
+    <form class="feature-bar" method="get" id="featureForm" style="margin-bottom:2.5em;">
+      <input type="text" name="search" placeholder="Search captions..." value="{{ request.args.get('search', '') }}" aria-label="Search captions">
+      <select name="sentiment" aria-label="Filter by sentiment">
+        <option value="">All Sentiments</option>
+        {% for s in sentiments %}
+          <option value="{{ s }}" {% if selected_sentiment == s %}selected{% endif %}>{{ s|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <select name="theme" aria-label="Filter by theme">
+        <option value="">All Themes</option>
+        {% for t in posts|map(attribute='theme')|unique %}
+          {% if t %}<option value="{{ t }}" {% if request.args.get('theme') == t %}selected{% endif %}>{{ t|capitalize }}</option>{% endif %}
+        {% endfor %}
+      </select>
+      <select name="count" aria-label="Number of images">
+        {% for n in range(10, 21) %}
+          <option value="{{ n }}" {% if request.args.get('count', '20') == n|string %}selected{% endif %}>Show {{ n }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Apply</button>
+      <button type="button" id="shuffleBtn">Shuffle</button>
+      <button type="button" id="downloadBtn">Download Moodboard</button>
+      <button type="button" id="favoritesBtn">My Favorites</button>
+    </form>
+    <form id="saveMoodboardForm" method="post" action="/save_moodboard" style="margin-bottom:1.5em; display:flex; gap:10px; align-items:center;">
+      <input type="hidden" name="city" value="{{ city }}">
+      <input type="hidden" name="filters" id="filtersInput">
+      <input type="hidden" name="shortcodes" id="shortcodesInput">
+      <input type="text" name="name" placeholder="Moodboard name" style="padding:8px; border-radius:6px; border:1px solid #b3d8ff;" required>
+      <button type="submit" style="background:#1e69de; color:#fff; border:none; border-radius:6px; padding:8px 18px; cursor:pointer;">Save Moodboard</button>
+    </form>
+    <div id="favoritesModal" style="display:none; position:fixed; z-index:1000; top:0; left:0; width:100vw; height:100vh; background:rgba(30, 105, 222, 0.18); align-items:center; justify-content:center;">
+      <div style="background:white; border-radius:18px; box-shadow:0 8px 40px #1e69de44; max-width:90vw; max-height:90vh; padding:32px 24px 24px 24px; position:relative; display:flex; flex-direction:column; align-items:center;">
+        <button onclick="document.getElementById('favoritesModal').style.display='none'" style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:2em; color:#1e69de; cursor:pointer;">&times;</button>
+        <h2 style="margin-bottom:18px;">My Favorites</h2>
+        <div id="favoritesList"></div>
+      </div>
+    </div>
+    {% if posts %}
+      <div class="collage">
+        {% for post in posts %}
+          {% if post.images %}
+            <div class="collage-item">
+              <!-- Only show the image in the card, all details in modal -->
+              <img src="{{ post.images[0] }}" alt="City image" class="mood-img" style="cursor:pointer;" data-caption="{{ post.caption|e }}" data-color1="{{ post.color_1|replace('(', '')|replace(')', '') }}" data-color2="{{ post.color_2|replace('(', '')|replace(')', '') }}" data-color3="{{ post.color_3|replace('(', '')|replace(')', '') }}" data-sentiment="{{ post.sentiment }}" data-theme="{{ post.theme }}">
+              <button class="favorite-btn" title="Add to favorites" aria-label="Add to favorites" data-shortcode="{{ post.Shortcode }}">&#9825;</button>
+              <!-- Removed swatches (color circles) -->
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% elif selected_sentiment %}
+      <div style="text-align:center; color:#888; font-size:1.2em; margin-top:2em;">No posts found for this sentiment.</div>
+    {% endif %}
+  </div>
+  <!-- Image Modal -->
+  <div id="img-modal" style="display:none; position:fixed; z-index:1000; top:0; left:0; width:100vw; height:100vh; background:rgba(30, 105, 222, 0.18) backdrop-filter:blur(2px); align-items:center; justify-content:center;">
+    <div id="img-modal-content" style="background:white; border-radius:18px; box-shadow:0 8px 40px #1e69de44; max-width:90vw; max-height:90vh; padding:32px 24px 24px 24px; position:relative; display:flex; flex-direction:column; align-items:center;">
+      <button id="img-modal-close" style="position:absolute; top:18px; right:18px; background:none; border:none; font-size:2em; color:#1e69de; cursor:pointer;">&times;</button>
+      <img id="img-modal-img" src="" alt="City image" style="max-width:60vw; max-height:48vh; border-radius:12px; box-shadow:0 2px 12px #1e69de22; margin-bottom:18px;">
+      <div id="img-modal-swatches" style="display:flex; gap:8px; margin-bottom:12px;"></div>
+      <div id="img-modal-caption" style="font-size:1.15em; color:#1e69de; margin-bottom:10px; text-align:center;"></div>
+      <div id="img-modal-meta" style="font-size:1.05em; color:#555; text-align:center;"></div>
+    </div>
+  </div>
+  <script>
+    // Modal logic
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('img-modal');
+      const modalImg = document.getElementById('img-modal-img');
+      const modalSwatches = document.getElementById('img-modal-swatches');
+      const modalCaption = document.getElementById('img-modal-caption');
+      const modalMeta = document.getElementById('img-modal-meta');
+      const closeBtn = document.getElementById('img-modal-close');
+      document.querySelectorAll('.mood-img').forEach(img => {
+        img.addEventListener('click', function() {
+          modal.style.display = 'flex';
+          modalImg.src = this.src;
+          modalCaption.textContent = this.dataset.caption;
+          // Swatches
+          modalSwatches.innerHTML = '';
+          [this.dataset.color1, this.dataset.color2, this.dataset.color3].forEach(function(c) {
+            if (c && c !== 'None') {
+              const sw = document.createElement('span');
+              sw.className = 'swatch';
+              sw.style.background = 'rgb(' + c + ')';
+              sw.title = c;
+              modalSwatches.appendChild(sw);
+            }
+          });
+          // Meta
+          let sentiment = this.dataset.sentiment;
+          let emoji = sentiment === 'positive' ? '😊' : (sentiment === 'neutral' ? '🥹' : (sentiment === 'negative' ? '😞' : ''));
+          let theme = this.dataset.theme;
+          modalMeta.innerHTML =
+            (emoji ? '<span style="font-size:1.5em;">' + emoji + '</span> ' : '') +
+            (theme ? '<span style="background:#e3f0ff; color:#1e69de; border-radius:8px; padding:2px 10px; margin-left:8px; font-size:0.98em;">' + theme + '</span>' : '');
+        });
+      });
+      closeBtn.onclick = function() { modal.style.display = 'none'; };
+      modal.onclick = function(e) { if (e.target === modal) modal.style.display = 'none'; };
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape') modal.style.display = 'none'; });
+    });
+  </script>
+  <script src="/static/city_features.js"></script>
+  <script>
+    // Collect shortcodes and filters for saving
+    function getShortcodes() {
+      return Array.from(document.querySelectorAll('.collage-item img')).map(img => img.src.split('/').pop().split('_')[0]).join(',');
+    }
+    function getFilters() {
+      const params = new URLSearchParams(window.location.search);
+      return JSON.stringify({sentiment: params.get('sentiment'), theme: params.get('theme'), count: params.get('count')});
+    }
+    document.getElementById('saveMoodboardForm').addEventListener('submit', function(e) {
+      document.getElementById('shortcodesInput').value = getShortcodes();
+      document.getElementById('filtersInput').value = getFilters();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ city }} Moodboard</title>
+  <style>
+    body {
+      font-family: 'Inter', 'Poppins', 'Segoe UI', Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+      color: #111;
+    }
+
+    .feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .feature-bar input[type="text"] {
+      font-size: 1em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #b3d8ff;
+      min-width: 180px;
+    }
+
+    .feature-bar select, .feature-bar button {
+      font-size: 1em;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #b3d8ff;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .feature-bar button {
+      background: #1e69de;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .feature-bar button:hover {
+      background: #1551b8;
+    }
+
+    .post {
+      margin-bottom: 40px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .favorite-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 1.6em;
+      color: #e74c3c;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .favorite-btn.favorited {
+      color: #c0392b;
+      transform: scale(1.2);
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+    .caption {
+      margin-top: 10px;
+      font-size: 1.1em;
+    }
+
+    .meta {
+      color: #777;
+      font-size: 0.9em;
+      margin-top: 5px;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 8px #1e69de33, 0 0 0 2px #e3f0ff;
+      display: inline-block;
+      background: #e3f0ff;
+      cursor: pointer;
+    }
+
+    .swatch:active {
+      outline: 2px solid #1e69de;
+    }
+
+    @media (max-width: 600px) {
+      .feature-bar { flex-direction: column; gap: 10px; }
+      .post { padding: 12px; }
+    }
+
+    /* Modal Styles */
+    #favoritesModal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(30, 105, 222, 0.18);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #favoritesModal > div {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px #1e69de44;
+      max-width: 90vw;
+      max-height: 90vh;
+      padding: 32px 24px 24px 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #favoritesModal button {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: none;
+      border: none;
+      font-size: 2em;
+      color: #1e69de;
+      cursor: pointer;
+    }
+
+    #favoritesModal h2 {
+      margin-bottom: 18px;
+    }
+
+    #favoritesList {
+      /* Styles for the favorites list */
+    }
+  </style>
+</head>
+<body>
+  <h1>{{ city }} Moodboard</h1>
+  <!-- Feature Bar: Search, Filter, Shuffle, Download, Favorites -->
+  <form class="feature-bar" method="get" id="featureForm">
+    <input type="text" name="search" placeholder="Search captions..." value="{{ request.args.get('search', '') }}" aria-label="Search captions">
+    <select name="sentiment" aria-label="Filter by sentiment">
+      <option value="">All Sentiments</option>
+      {% for s in ['positive', 'neutral', 'negative'] %}
+        <option value="{{ s }}" {% if request.args.get('sentiment') == s %}selected{% endif %}>{{ s|capitalize }}</option>
+      {% endfor %}
+    </select>
+    <select name="theme" aria-label="Filter by theme">
+      <option value="">All Themes</option>
+      {% for t in posts|map(attribute='theme')|unique %}
+        {% if t %}<option value="{{ t }}" {% if request.args.get('theme') == t %}selected{% endif %}>{{ t|capitalize }}</option>{% endif %}
+      {% endfor %}
+    </select>
+    <select name="count" aria-label="Number of images">
+      {% for n in [10, 20, 30, 40] %}
+        <option value="{{ n }}" {% if request.args.get('count', '20') == n|string %}selected{% endif %}>Show {{ n }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+    <button type="button" id="shuffleBtn">Shuffle</button>
+    <button type="button" id="downloadBtn">Download Moodboard</button>
+    <button type="button" id="favoritesBtn">My Favorites</button>
+  </form>
+  <div id="favoritesModal">
+    <div>
+      <button onclick="document.getElementById('favoritesModal').style.display='none'">&times;</button>
+      <h2>My Favorites</h2>
+      <div id="favoritesList"></div>
+    </div>
+  </div>
+
+  {% for post in posts %}
+    <div class="post">
+      {% if post.images %}
+        {% for img in post.images %}
+          <img src="{{ img }}" alt="Image for {{ city }}">
+        {% endfor %}
+      {% else %}
+        <div style="color:#aaa; font-size:0.9em;">No images found for this post.</div>
+      {% endif %}
+      <button class="favorite-btn" title="Add to favorites" aria-label="Add to favorites" data-shortcode="{{ post.Shortcode }}">&#9825;</button>
+      <div class="caption">{{ post.caption }}</div>
+      <div class="meta">
+        Sentiment: {{ post.sentiment }} |
+        Theme: {{ post.theme }}
+      </div>
+      <div class="swatches">
+        {% for c in [post.color_1, post.color_2, post.color_3] %}
+          {% if c %}<span class="swatch" style="background:rgb({{ c }});" title="{{ c }}" data-color="{{ c }}"></span>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+  <script src="/static/city_features.js"></script>
+</body>
+</html>
